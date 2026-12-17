@@ -6,6 +6,8 @@ from urllib.parse import quote
 import requests
 
 from .base import Orchestrator
+from .base import Orchestrator
+from ..log_utils import select_log_evidence
 
 
 class AirflowOrchestrator(Orchestrator):
@@ -41,7 +43,7 @@ class AirflowOrchestrator(Orchestrator):
             f"/dags/{dag_id}/dagRuns/{self._q(run_id)}/taskInstances/{task_id}/logs/{max(int(try_number), 1)}",
             headers={"Accept": "text/plain"}, params={"full_content": "true"},
         )
-        return r.text[-6000:]
+        return select_log_evidence(r.text, max_chars=12000)
 
     def run_overview(self, dag_id, run_id):
         r = self._req("GET", f"/dags/{dag_id}/dagRuns/{self._q(run_id)}/taskInstances")

@@ -44,6 +44,8 @@ DIAGNOSE_SYSTEM = """You are a data engineering on-call assistant. Using the evi
 - 'transient' ONLY for clearly temporary problems (timeouts, connection reset, 5xx, rate limit) where nothing
   looks structurally wrong. If the source responds but its shape or values changed, it is not transient.
 - Missing/renamed fields = schema_change. Bad, null or unexpected values = data_quality.
+- Prioritize specific underlying exceptions over generic orchestrator failure messages.
+- Distinguish the actual root cause from secondary errors and wrapper exceptions.
 - If unsure, use 'unknown' with low confidence. Do not guess.
 - root_cause: 1 sentence. suggested_fix: 1-2 concrete sentences for an engineer."""
 
@@ -79,7 +81,7 @@ def after_investigate(s: State):
 
 def diagnose(s: State):
     tool_msgs = [m for m in s["messages"] if m.type == "tool"]
-    evidence = "\n\n".join(f"[{getattr(m, 'name', 'tool')}]\n{str(m.content)[-3500:]}" for m in tool_msgs)
+    evidence = "\n\n".join(f"[{getattr(m, 'name', 'tool')}]\n{str(m.content)}" for m in tool_msgs)
     log = next((str(m.content) for m in tool_msgs if getattr(m, "name", "") == "get_task_log"), "")
     d = get_llm().with_structured_output(Diagnosis).invoke([
         ("system", DIAGNOSE_SYSTEM),

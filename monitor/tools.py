@@ -63,10 +63,10 @@ def source_healthy(dag_id: str) -> bool:
 # ---------- tools ----------
 @tool
 def get_task_log(dag_id: str, run_id: str, task_id: str, try_number: int) -> str:
-    """Read the tail of a failed task's log. Usually the first thing to do."""
+    """Read important error evidence and recent context from a failed task's log."""
     if not monitored(dag_id):
         return NOT_IN_SCOPE
-    return _out(orch.task_log(dag_id, run_id, task_id, try_number)[-4000:])
+    return _out(orch.task_log(dag_id, run_id, task_id, try_number))
 
 
 @tool
