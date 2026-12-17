@@ -1,0 +1,49 @@
+# PipeGuard client configuration template.
+# Copy to config.yaml and change every line marked CHANGE ME. Safe defaults are already set.
+
+orchestrator:
+  type: airflow                       # only Airflow 2.x is supported today
+  url: https://airflow.example.com    # CHANGE ME. In Docker, "localhost" means the container itself
+  user: pipeguard                     # CHANGE ME: a dedicated Airflow user (read-only to start)
+  password_env: AIRFLOW_PASSWORD      # name of the variable in .env that holds the password
+
+llm:
+  provider: google                    # google | anthropic | openai_compatible
+  model: gemini-3.5-flash-lite        # CHANGE ME if needed: use any current model name
+  # For confidential logs, use a model inside your own network:
+  # provider: openai_compatible
+  # model: your-model-name
+  # base_url: http://llm.internal:8000/v1
+  # api_key_env: OPENAI_API_KEY
+
+# observe: diagnose and recommend only (start here)
+# approve: a person approves each retry
+# auto:    retries run by themselves, only inside the safety policy
+mode: observe
+
+monitor:
+  include_dags: ["*"]                 # CHANGE ME: start with 1-3 pipelines, e.g. ["finance_daily_*"]
+  exclude_dags: []
+
+privacy:
+  redact: true                        # masks emails, IPs, credentials and long tokens before the AI sees them
+  extra_patterns: []                  # CHANGE ME: your own regexes, e.g. ["prj-[0-9]+", "[a-z0-9-]+\\.corp\\.local"]
+
+policy:
+  min_confidence: 0.8                 # minimum AI confidence for any retry
+  max_auto_retries: 2                 # retries per task per run
+  dags: {}                            # SAFE BY DEFAULT: nothing is auto-retried until you list tasks here
+  # dags:
+  #   my_daily_etl:
+  #     retry_safe_tasks: [extract, load]   # only tasks you know are safe to run twice
+
+sources: {}                           # upstream systems checked before any retry
+  # my_daily_etl:
+  #   - {name: sales-api, type: http, url: "https://sales.example.com/health"}
+  #   - {name: warehouse-db, type: tcp, host: db.example.com, port: 5432}
+
+notify:
+  webhook_url_env: PIPEGUARD_WEBHOOK  # Slack / Teams incoming webhook URL, set in .env (optional)
+
+store:
+  path: /data/pipeguard.db            # keep this value when running in Docker

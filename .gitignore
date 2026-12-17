@@ -1,0 +1,12 @@
+.env
+__pycache__/
+*.db
+reports/
+demo/data/
+legacy/
+
+/config.yaml
+.pytest_cache/
+.venv/
+.env.*
+!.env.example

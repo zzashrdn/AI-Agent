@@ -1,0 +1,18 @@
+# Runs PipeGuard itself (not the demo stack, which lives in demo/).
+#   cp config.example.yaml config.yaml && cp .env.example .env   (fill both in)
+#   docker compose up -d --build
+services:
+  pipeguard:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - ./config.yaml:/config/config.yaml:ro
+      - pipeguard-data:/data        # incident database + reports
+    # If Airflow runs on this same machine, "localhost" inside the container is NOT the host.
+    # Use host.docker.internal (add the extra_hosts line below on Linux) or a real hostname in config.yaml.
+    # extra_hosts:
+    #   - "host.docker.internal:host-gateway"
+
+volumes:
+  pipeguard-data:

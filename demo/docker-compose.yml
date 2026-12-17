@@ -1,0 +1,31 @@
+# Demo environment: Airflow + a mock "client source system". Run from this folder:
+#   mkdir -p data && echo "AIRFLOW_UID=$(id -u)" > .env && docker compose up -d
+services:
+  airflow:
+    image: apache/airflow:2.11.0
+    user: "${AIRFLOW_UID:-1000}:0"
+    ports:
+      - "8080:8080"
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "False"
+      AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "False"
+      AIRFLOW__API__AUTH_BACKENDS: "airflow.api.auth.backend.basic_auth,airflow.api.auth.backend.session"
+      DEMO_SOURCE_URL: "http://mock-source:9000"
+    volumes:
+      - ./dags:/opt/airflow/dags
+      - ./data:/opt/airflow/data
+    restart: unless-stopped
+    command: >
+      bash -c "airflow db migrate &&
+      airflow users create --username admin --password admin --firstname Admin --lastname User --role Admin --email admin@example.com || true;
+      airflow scheduler & exec airflow webserver"
+
+  mock-source:
+    image: python:3.12-slim
+    ports:
+      - "9000:9000"
+    volumes:
+      - ./mock_source.py:/app/mock_source.py
+      - ./data:/data
+    restart: unless-stopped
+    command: python /app/mock_source.py

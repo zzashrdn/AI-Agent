@@ -1,0 +1,12 @@
+.git
+.github
+.env
+__pycache__
+*.pyc
+*.db
+reports
+demo
+legacy
+evaluation
+tests
+config.yaml
