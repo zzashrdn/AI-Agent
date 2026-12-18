@@ -540,3 +540,39 @@ Licensing terms are currently under consideration.
 PipeGuard is a portfolio and proof-of-concept project designed to demonstrate AI-powered data pipeline monitoring, failure investigation, and controlled recovery.
 
 It has not been validated for production deployment and is not affiliated with or endorsed by any organisation mentioned as a potential use case.
+
+
+## Real-World Integration: Offshore Marine Weather Pipeline
+
+PipeGuard was integrated with a simulated oil and gas data engineering environment using a real Open-Meteo Marine API.
+
+**Technology Stack:** Python, Apache Airflow, PostgreSQL, Docker, LangGraph and Gemini.
+
+### Reliability Improvements
+
+- Intelligent log evidence selection to preserve underlying exceptions.
+- Configurable API health check timeouts.
+- Bounded health check retries with exponential backoff.
+- Policy-controlled automatic ETL recovery.
+- Automated incident reporting and recovery tracking.
+- Network-level retries within the demonstration ETL pipeline.
+
+### Integration Test Results
+
+| Test Scenario | Result |
+|---|---|
+| Real API extraction | Passed |
+| Data transformation and PostgreSQL loading | Passed |
+| Simulated schema change diagnosis | Passed |
+| Unsafe retry prevention | Passed |
+| Health check recovery after timeout | Passed |
+| Automatic Airflow task recovery | Passed |
+
+PipeGuard successfully recovered two failed extraction incidents without manual task intervention.
+
+### Limitations
+
+- External API availability and network stability may affect recovery.
+- Automatic recovery is restricted to retry-safe tasks.
+- AI diagnosis confidence does not represent measured model accuracy.
+- Integration testing was conducted in a development environment, not a live production oil and gas system.
