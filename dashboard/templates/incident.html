@@ -1,0 +1,155 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PipeGuard | Incident #{{ incident.id }}</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<aside class="sidebar">
+    <div class="brand">PipeGuard<span>AI</span></div>
+    <p class="brand-subtitle">Pipeline Intelligence</p>
+
+    <nav>
+        <a href="/">Overview</a>
+        <a href="/#incidents" class="active">Incident History</a>
+    </nav>
+
+    <div class="sidebar-footer">
+        ETL Monitoring & Recovery
+    </div>
+</aside>
+
+<main class="main-content">
+
+    <a href="/" class="back-btn">← Back to Dashboard</a>
+
+    <header class="page-header">
+        <div>
+            <p class="eyebrow">INCIDENT INVESTIGATION</p>
+            <h1>Incident #{{ incident.id }}</h1>
+            <p>{{ incident.dag_id }} / {{ incident.task_id }}</p>
+        </div>
+
+        <span class="status {{ incident.outcome or 'unknown' }}">
+            {{ (incident.outcome or 'unknown')
+               .replace('_', ' ').title() }}
+        </span>
+    </header>
+
+    <section class="stats-grid">
+
+        <div class="stat-card">
+            <p>Error Category</p>
+            <h2>{{ (incident.category or 'unknown')
+                   .replace('_', ' ').title() }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>AI Confidence</p>
+            <h2>
+                {% if incident.confidence is not none %}
+                    {{ "%.0f"|format(incident.confidence * 100) }}%
+                {% else %}
+                    N/A
+                {% endif %}
+            </h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Operating Mode</p>
+            <h2>{{ (incident.mode or 'unknown').title() }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Task Attempt</p>
+            <h2>{{ incident.try_number }}</h2>
+        </div>
+
+    </section>
+
+    <section class="panel">
+        <h2>Incident Information</h2>
+
+        <div class="detail-grid">
+            <div>
+                <label>Timestamp</label>
+                <p>{{ incident.ts }}</p>
+            </div>
+
+            <div>
+                <label>Pipeline</label>
+                <p>{{ incident.dag_id }}</p>
+            </div>
+
+            <div>
+                <label>Failed Task</label>
+                <p>{{ incident.task_id }}</p>
+            </div>
+
+            <div>
+                <label>Run ID</label>
+                <p>{{ incident.run_id }}</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="panel">
+        <h2>AI Root Cause Analysis</h2>
+        <p>{{ incident.root_cause or 'No diagnosis available.' }}</p>
+    </section>
+
+    <section class="panel">
+        <h2>Recommended Solution</h2>
+        <p>{{ incident.suggested_fix or 'No recommendation available.' }}</p>
+    </section>
+
+    <section class="panel">
+        <h2>Recovery & Safety Decision</h2>
+
+        <div class="detail-grid">
+
+            <div>
+                <label>Action Taken</label>
+                <p>{{ (incident.action or 'unknown')
+                       .replace('_', ' ').title() }}</p>
+            </div>
+
+            <div>
+                <label>Recovery Outcome</label>
+                <p>{{ (incident.outcome or 'unknown')
+                       .replace('_', ' ').title() }}</p>
+            </div>
+
+        </div>
+
+        <label>Safety Policy Reason</label>
+        <p>{{ incident.reason or 'No reason recorded.' }}</p>
+    </section>
+
+    <section class="panel">
+        <h2>AI Investigation Steps</h2>
+        <pre class="log-box">{{ incident.tools or 'No tools recorded.' }}</pre>
+    </section>
+
+    <section class="panel">
+        <h2>Technical Error Logs</h2>
+        <p>Recorded log excerpt from the failed task.</p>
+
+        <pre class="log-box">{{ incident.log_tail or 'No logs available.' }}</pre>
+    </section>
+
+    <footer>
+        PipeGuard AI — Intelligent ETL Monitoring & Recovery
+    </footer>
+
+</main>
+
+</body>
+</html>
+

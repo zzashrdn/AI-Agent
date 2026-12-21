@@ -1,0 +1,201 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PipeGuard | Operations Centre</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<aside class="sidebar">
+    <div class="brand">PipeGuard<span>AI</span></div>
+    <p class="brand-subtitle">Pipeline Intelligence</p>
+
+    <nav>
+        <a href="/" class="active">Overview</a>
+        <a href="#incidents">Incident History</a>
+    </nav>
+
+    <div class="sidebar-footer">
+        ETL Monitoring & Recovery
+    </div>
+</aside>
+
+<main class="main-content">
+
+    <header class="page-header">
+        <div>
+            <p class="eyebrow">OPERATIONS CENTRE</p>
+            <h1>Pipeline Overview</h1>
+            <p>Monitor incidents, investigate failures and track recovery.</p>
+        </div>
+
+        <a href="{{ request.url }}" class="refresh-btn">
+            Refresh Data
+        </a>
+    </header>
+
+    <section class="stats-grid">
+
+        <div class="stat-card">
+            <p>Total Incidents</p>
+            <h2>{{ stats.total }}</h2>
+            <small>Recorded incidents</small>
+        </div>
+
+        <div class="stat-card recovered">
+            <p>Recovered</p>
+            <h2>{{ stats.recovered }}</h2>
+            <small>Successful recoveries</small>
+        </div>
+
+        <div class="stat-card escalated">
+            <p>Escalated</p>
+            <h2>{{ stats.escalated }}</h2>
+            <small>Escalated incidents</small>
+        </div>
+
+        <div class="stat-card failed">
+            <p>Retry Failed</p>
+            <h2>{{ stats.retry_failed }}</h2>
+            <small>Unsuccessful retries</small>
+        </div>
+
+        <div class="stat-card pending">
+            <p>Pending Approval</p>
+            <h2>{{ stats.pending }}</h2>
+            <small>Awaiting review</small>
+        </div>
+
+    </section>
+
+    <section class="panel" id="incidents">
+
+        <div class="panel-header">
+            <div>
+                <h2>Incident History</h2>
+                <p>Review detected failures and recovery outcomes.</p>
+            </div>
+        </div>
+
+        <form method="GET" class="filters">
+
+            <select name="pipeline">
+                <option value="">All Pipelines</option>
+
+                {% for pipeline in pipelines %}
+                <option value="{{ pipeline }}"
+                    {% if selected_pipeline == pipeline %}
+                        selected
+                    {% endif %}>
+                    {{ pipeline }}
+                </option>
+                {% endfor %}
+
+            </select>
+
+            <select name="status">
+                <option value="">All Outcomes</option>
+
+                {% for status in ['recovered', 'escalated', 'retry_failed'] %}
+                <option value="{{ status }}"
+                    {% if selected_status == status %}
+                        selected
+                    {% endif %}>
+                    {{ status.replace('_', ' ').title() }}
+                </option>
+                {% endfor %}
+
+            </select>
+
+            <button type="submit">Apply Filters</button>
+            <a href="/" class="reset-btn">Reset</a>
+
+        </form>
+
+        <div class="table-container">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Timestamp</th>
+                        <th>Pipeline</th>
+                        <th>Task</th>
+                        <th>Category</th>
+                        <th>Confidence</th>
+                        <th>Outcome</th>
+                        <th>Details</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for incident in incidents %}
+
+                    <tr>
+                        <td>#{{ incident.id }}</td>
+                        <td>{{ incident.ts }}</td>
+                        <td>{{ incident.dag_id }}</td>
+                        <td>{{ incident.task_id }}</td>
+
+                        <td>
+                            {{ (incident.category or 'unknown')
+                               .replace('_', ' ').title() }}
+                        </td>
+
+                        <td>
+                            {% if incident.confidence is not none %}
+                                {{ "%.0f"|format(incident.confidence * 100) }}%
+                            {% else %}
+                                N/A
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <span class="status {{ incident.outcome or 'unknown' }}">
+                                {{ (incident.outcome or 'unknown')
+                                   .replace('_', ' ').title() }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <a class="view-btn"
+                               href="{{ url_for('incident_detail',
+                               incident_id=incident.id) }}">
+                                View Details
+                            </a>
+                        </td>
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="8" class="empty-state">
+                            No incidents found.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+    <footer>
+        PipeGuard AI — Intelligent ETL Monitoring & Recovery
+    </footer>
+
+</main>
+
+</body>
+</html>
