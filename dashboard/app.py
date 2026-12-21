@@ -1,9 +1,11 @@
+
 from flask import Flask, render_template, request, abort
 from dotenv import load_dotenv
 
-load_dotenv(".env")
+load_dotenv(".env", override=True)
 
 from monitor import store
+from dashboard.live import get_live_status
 
 app = Flask(__name__)
 
@@ -11,6 +13,7 @@ app = Flask(__name__)
 @app.route("/")
 def index():
     incidents = store.recent(n=10000)
+    live = get_live_status()
 
     # Dashboard statistics
     stats = {
@@ -58,7 +61,8 @@ def index():
         incidents=filtered,
         pipelines=pipelines,
         selected_pipeline=selected_pipeline,
-        selected_status=selected_status
+        selected_status=selected_status,
+        live=live
     )
 
 

@@ -39,6 +39,140 @@
         </a>
     </header>
 
+
+<section class="panel" id="live-pipelines">
+
+    <div class="panel-header">
+        <div>
+            <h2>Live Pipeline Monitoring</h2>
+            <p>Current execution status from Apache Airflow.</p>
+        </div>
+
+        {% if live.connected %}
+            <span class="status recovered">
+                Airflow Connected
+            </span>
+        {% else %}
+            <span class="status retry_failed">
+                Airflow Disconnected
+            </span>
+        {% endif %}
+    </div>
+
+    {% if live.connected %}
+
+    <div class="stats-grid">
+
+        <div class="stat-card">
+            <p>Monitored Pipelines</p>
+            <h2>{{ live.stats.total_pipelines }}</h2>
+        </div>
+
+        <div class="stat-card recovered">
+            <p>Successful Runs</p>
+            <h2>{{ live.stats.successful }}</h2>
+        </div>
+
+        <div class="stat-card failed">
+            <p>Failed Runs</p>
+            <h2>{{ live.stats.failed }}</h2>
+        </div>
+
+        <div class="stat-card pending">
+            <p>Running</p>
+            <h2>{{ live.stats.running }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Queued</p>
+            <h2>{{ live.stats.queued }}</h2>
+        </div>
+
+    </div>
+
+    <p>Statistics cover up to 20 recent runs per pipeline.</p>
+
+    {% for pipeline in live.pipelines %}
+
+    <div class="pipeline-card">
+
+        <div class="pipeline-header">
+            <h2>{{ pipeline.dag_id }}</h2>
+
+            <span class="status {{ pipeline.state }}">
+                {{ pipeline.state.replace('_', ' ').title() }}
+            </span>
+        </div>
+
+        <p class="run-id">
+            Latest run: {{ pipeline.run_id or 'No runs available' }}
+        </p>
+
+        <div class="task-flow">
+
+            {% for task in pipeline.tasks %}
+
+            <div class="task-card {{ task.state }}">
+
+                <h3>{{ task.task_id.title() }}</h3>
+
+                <span class="status {{ task.state }}">
+                    {{ (task.state or 'unknown')
+                       .replace('_', ' ').title() }}
+                </span>
+
+                <p>
+                    Duration:
+                    {% if task.duration_s is not none %}
+                        {{ "%.2f"|format(task.duration_s) }}s
+                    {% else %}
+                        N/A
+                    {% endif %}
+                </p>
+
+                <small>Attempt {{ task.try_number }}</small>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        <h3>Recent Run History</h3>
+
+        <div class="run-history">
+
+            {% for run in pipeline.recent_runs %}
+
+            <span class="run-block {{ run.state }}"
+                  title="{{ run.run_id }} — {{ run.state }}">
+            </span>
+
+            {% endfor %}
+
+        </div>
+
+        <small class="run-id">Newest runs appear first.</small>
+
+    </div>
+
+    {% else %}
+
+        <p>No monitored pipelines configured.</p>
+
+    {% endfor %}
+
+    {% else %}
+
+        <p>{{ live.error }}</p>
+        <p>Historical incident records remain available below.</p>
+
+    {% endif %}
+
+</section>
+
+<h2>Incident Statistics</h2>
+
     <section class="stats-grid">
 
         <div class="stat-card">
